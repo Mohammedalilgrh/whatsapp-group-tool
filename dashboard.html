@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WA Group Tool</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0f13;color:#dfe6e9;padding:1.5rem;display:flex;justify-content:center}
+.c{max-width:550px;width:100%}
+h1{font-size:1.3rem}.sub{color:#636e72;font-size:.85rem;margin-bottom:1rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.card{background:#1a1a24;border-radius:12px;padding:1rem;margin-bottom:.8rem;border:1px solid #2d2d3d}
+.card h2{font-size:.9rem;color:#25d366;margin-bottom:.6rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.stat{background:rgba(37,211,102,.06);border-radius:8px;padding:.5rem}
+.stat .l{font-size:.7rem;color:#636e72;text-transform:uppercase}
+.stat .v{font-size:1.2rem;font-weight:700;margin-top:.1rem}
+.b{display:inline-block;padding:.15rem .5rem;border-radius:20px;font-size:.7rem;font-weight:600}
+.b-ok{background:rgba(37,211,102,.15);color:#25d366}
+.b-err{background:rgba(225,112,85,.15);color:#e17055}
+.b-warn{background:rgba(253,203,110,.15);color:#fdcb6e}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border:none;border-radius:7px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .12s}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-p{background:#25d366;color:#000}
+.btn-o{background:transparent;color:#dfe6e9;border:1px solid #2d2d3d}
+.btn-sm{padding:.35rem .7rem;font-size:.75rem}
+input{width:100%;padding:.45rem .6rem;background:rgba(255,255,255,.04);border:1px solid #2d2d3d;border-radius:6px;color:#dfe6e9;font-size:.8rem}
+input:focus{outline:0;border-color:#25d366}
+label{font-size:.7rem;color:#636e72;display:block;margin-bottom:.2rem}
+.flex{display:flex;gap:.5rem;flex-wrap:wrap;align-items:end}
+.fg{flex:1;min-width:120px}
+pre{background:#0a0a0e;border-radius:6px;padding:.5rem;font-size:.7rem;max-height:150px;overflow-y:auto;color:#636e72;white-space:pre-wrap;margin-top:.3rem}
+.t{background:#1a1a24;border:1px solid #25d366;border-radius:8px;padding:.6rem;margin-bottom:.8rem;display:none;font-size:.8rem}
+.t.s{display:block}.t.e{border-color:#e17055}.t.g{border-color:#00b894}
+.l{display:inline-block;width:12px;height:12px;border:2px solid #636e72;border-top-color:#25d366;border-radius:50%;animation:s .6s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.qr{text-align:center;padding:.5rem}
+.qr img{max-width:200px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="c">
+
+<div class="sub">
+  <span><h1 style="display:inline">WA Tool</h1> <span id="conn" class="b b-warn">Disconnected</span></span>
+  <span id="sb" class="b b-warn">Idle</span>
+</div>
+
+<div id="t" class="t"></div>
+
+<!-- QR -->
+<div class="card" id="qr-card" style="display:none">
+  <h2>Connect WhatsApp</h2>
+  <div class="qr" id="qr-box">Loading QR...</div>
+  <div style="font-size:.75rem;color:#636e72;text-align:center">Open WhatsApp > Linked Devices > Link Device</div>
+</div>
+
+<!-- Stats -->
+<div class="card">
+  <h2>Stats</h2>
+  <div class="grid">
+    <div class="stat"><div class="l">Sent today</div><div class="v" style="color:#25d366" id="today">0</div></div>
+    <div class="stat"><div class="l">Remaining</div><div class="v" style="color:#fdcb6e" id="remain">0</div></div>
+    <div class="stat"><div class="l">Daily limit</div><div class="v" id="limit">100</div></div>
+    <div class="stat"><div class="l">All time</div><div class="v" style="color:#00b894" id="allt">0</div></div>
+  </div>
+</div>
+
+<!-- Run -->
+<div class="card">
+  <h2>Run</h2>
+  <button class="btn btn-p" onclick="run()">Send Invites</button>
+  <button class="btn btn-o" onclick="loadSt()">Refresh</button>
+  <div id="rl" style="display:none;margin-top:.5rem"><span class="l"></span> Running...</div>
+</div>
+
+<!-- Config -->
+<div class="card">
+  <h2>Config</h2>
+  <div class="flex">
+    <div class="fg"><label>Source group name</label><input id="src" placeholder="Group name"></div>
+    <div class="fg"><label>Your invite link</label><input id="inv" placeholder="https://chat.whatsapp.com/xxx"></div>
+  </div>
+  <div class="flex" style="margin-top:.5rem">
+    <div class="fg"><label>Daily DM limit</label><input type="number" id="dl" value="100"></div>
+  </div>
+  <button class="btn btn-o btn-sm" style="margin-top:.5rem" onclick="saveCfg()">Save</button>
+</div>
+
+<!-- Test Scrape -->
+<div class="card">
+  <h2>Test Scrape</h2>
+  <div class="flex">
+    <div class="fg"><label>Group name</label><input id="scrape-name" placeholder="My Group"></div>
+    <div><button class="btn btn-o btn-sm" onclick="testScrape()" style="margin-top:1.1rem">Scrape</button></div>
+  </div>
+  <pre id="scrape-result">Click Scrape to see members</pre>
+</div>
+
+<!-- Logs -->
+<div class="card">
+  <h2>Last Run</h2>
+  <div id="lri" style="font-size:.8rem">Never</div>
+  <pre id="lb">No logs</pre>
+</div>
+</div>
+
+<script>
+const T = "___TOKEN___";
+function toast(m,t){var e=document.getElementById("t");e.textContent=m;e.className="t s "+(t||"");setTimeout(function(){e.classList.remove("s")},4000)}
+function api(p,o){o=o||{};return fetch(p,{headers:{"Content-Type":"application/json","X-Token":T},method:o.method||"GET",body:o.body}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||JSON.stringify(d));return d})})}
+
+function loadSt(){
+  api("/api/state").then(function(d){
+    document.getElementById("today").textContent=d.today||0;
+    document.getElementById("remain").textContent=d.remaining||0;
+    document.getElementById("limit").textContent=d.limit||100;
+    document.getElementById("allt").textContent=d.totalAll||0;
+    if(d.sourceGroup)document.getElementById("src").value=d.sourceGroup;
+    if(d.inviteLink)document.getElementById("inv").value=d.inviteLink;
+
+    var conn=document.getElementById("conn");
+    if(d.connected){conn.className="b b-ok";conn.textContent="Connected"}
+    else{conn.className="b b-warn";conn.textContent="Disconnected";document.getElementById("qr-card").style.display="block";fetchQR()}
+
+    var sb=document.getElementById("sb");
+    if(d.lastStatus==="ok"){sb.className="b b-ok";sb.textContent="OK"}
+    else if(d.lastStatus==="error"){sb.className="b b-err";sb.textContent="Error"}
+    else{sb.className="b b-warn";sb.textContent="Idle"}
+
+    if(d.lastRun&&d.lastRun!=="never"){
+      var sts=d.lastStatus==="ok"?'<span class="b b-ok">OK</span>':'<span class="b b-err">FAIL</span>';
+      document.getElementById("lri").innerHTML="Last: "+new Date(d.lastRun+"Z").toLocaleString()+" "+sts;
+    }
+  }).catch(function(e){toast("Load error: "+e.message,"e")})
+}
+
+function fetchQR(){
+  api("/api/qr").then(function(d){
+    if(d.qr){
+      document.getElementById("qr-card").style.display="block";
+      document.getElementById("qr-box").innerHTML='<img src="'+d.qr+'"><br><div style="font-size:.75rem;margin-top:.3rem;color:#636e72">Scan with WhatsApp</div>';
+    }
+  }).catch(function(){})
+}
+
+function run(){
+  document.getElementById("rl").style.display="block";
+  api("/api/run",{method:"POST",body:"{}"}).then(function(r){
+    document.getElementById("lb").textContent=JSON.stringify(r,null,2);
+    toast("Sent "+(r.sent||0)+" invites",r.sent>0?"g":"e");
+    loadSt();
+  }).catch(function(e){toast("Run failed: "+e.message,"e")}).finally(function(){document.getElementById("rl").style.display="none"})
+}
+
+function saveCfg(){
+  api("/api/config",{method:"POST",body:JSON.stringify({
+    source:document.getElementById("src").value,
+    invite:document.getElementById("inv").value,
+    limit:parseInt(document.getElementById("dl").value)
+  })}).then(function(){toast("Saved!","g")}).catch(function(e){toast("Save failed: "+e.message,"e")})
+}
+
+function testScrape(){
+  var name=document.getElementById("scrape-name").value;
+  if(!name){toast("Enter group name","e");return}
+  api("/api/scrape",{method:"POST",body:JSON.stringify({name:name})}).then(function(r){
+    document.getElementById("scrape-result").textContent=(r.members?r.members.length:0)+" members found\n"+JSON.stringify((r.members||[]).slice(0,5),null,2);
+  }).catch(function(e){document.getElementById("scrape-result").textContent="Error: "+e.message})
+}
+
+loadSt();
+setInterval(loadSt,8000);
+setInterval(function(){
+  if(document.querySelector("#conn.b-ok")===null)fetchQR()
+},5000);
+</script>
+</body>
+</html>

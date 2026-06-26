@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: whatsapp-group-tool
+    env: node
+    buildCommand: npm install
+    startCommand: node app.js
+    envVars:
+      - key: TOKEN
+        sync: false
+      - key: INVITE_LINK
+        sync: false
+      - key: SOURCE_GROUP
+        sync: false
+      - key: DAILY_LIMIT
+        value: "100"
